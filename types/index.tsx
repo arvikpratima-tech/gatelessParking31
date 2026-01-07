@@ -6,7 +6,7 @@ export type LatLng = {
 export type ListSpotPropsType = {
     onNext: () => void,
     onPrev?: () => void
-   }
+}
 
 export type Price = {
     hourly: number
@@ -16,6 +16,16 @@ export enum ParkingLocationStatus {
     AVAILABLE = 'AVAILABLE',
     FULL = 'FULL',
     NOTAVAILABLE = 'NOTAVAILABLE',
+}
+
+export type ParkingLocation = {
+    _id: string,
+    location: string,
+    address: string,
+    gpscoords: LatLng,
+    numberofspots: number,
+    price: Price,
+    status: ParkingLocationStatus
 }
 
 export type UpdateLocationParams = {

@@ -12,9 +12,11 @@ type MapProps = {
     mapParams: string
     origin?: LatLng | null
     destination?: LatLng | null
+    showDirections?: boolean
+    onDirectionsCalculated?: (result: google.maps.DirectionsResult) => void
 }
 
-function Map({ mapParams, origin, destination }: MapProps) {
+function Map({ mapParams, origin, destination, showDirections, onDirectionsCalculated }: MapProps) {
     const mapRef = useRef<HTMLDivElement>(null)
     const mapInstanceRef = useRef<google.maps.Map | null>(null)
     const markersRef = useRef<google.maps.Marker[]>([])
@@ -113,7 +115,7 @@ function Map({ mapParams, origin, destination }: MapProps) {
                             loc.numberofspots as number,
                             loc.price?.hourly as number
                         );
-                    } else if(loc.type === MapAddressType.ADMIN) {
+                    } else if (loc.type === MapAddressType.ADMIN) {
                         // For admin locations
                         marker = parkingPin({
                             map: gMap,
@@ -138,7 +140,7 @@ function Map({ mapParams, origin, destination }: MapProps) {
                             }
                         });
                         infoContent = buildMapInfoCardContentForDestination(
-                            getStreetFromAddress(loc.address), 
+                            getStreetFromAddress(loc.address),
                             loc.address
                         );
 
@@ -213,7 +215,7 @@ function Map({ mapParams, origin, destination }: MapProps) {
                 userMarkerRef.current.setMap(null)
                 userMarkerRef.current = null
             }
-            
+
             // Close info window
             if (infoWindowRef.current) {
                 infoWindowRef.current.close();
@@ -244,7 +246,7 @@ function Map({ mapParams, origin, destination }: MapProps) {
     if (loadError) {
         const errorMessage = loadError.message || 'Unknown error';
         const isAuthError = errorMessage.includes('Do you own this website') || errorMessage.includes('refererNotAllowedMapError');
-        
+
         return (
             <div className="p-4 bg-red-900/20 border border-red-500 rounded-lg">
                 <p className="text-red-400 font-semibold mb-2">Error Loading Google Maps</p>

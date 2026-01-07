@@ -45,7 +45,7 @@ export default function RouteMap({ destination, origin, travelMode = "DRIVING", 
         return {
             origin,
             destination,
-            travelMode,
+            travelMode: travelMode as unknown as google.maps.TravelMode,
         }
     }, [origin, destination, travelMode])
 

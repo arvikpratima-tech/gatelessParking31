@@ -10,10 +10,10 @@ function buildAlertText(
   vehicleInfo: VehicleInfo
 ): string {
   const parts: string[] = [];
-  
+
   // Start with attention call
   parts.push('Attention security.');
-  
+
   // Add vehicle description
   const vehicleDesc: string[] = [];
   if (vehicleInfo.vehicleColor) {
@@ -24,12 +24,12 @@ function buildAlertText(
   } else if (vehicleDesc.length > 0) {
     vehicleDesc.push('vehicle');
   }
-  
+
   if (vehicleDesc.length > 0 || vehicleInfo.plateNumber) {
-    const vehicleStr = vehicleDesc.length > 0 
+    const vehicleStr = vehicleDesc.length > 0
       ? vehicleDesc.join(' ')
       : 'vehicle';
-    
+
     if (vehicleInfo.plateNumber) {
       parts.push(`${vehicleStr} near ${vehicleInfo.zoneName}, plate ${vehicleInfo.plateNumber}.`);
     } else {
@@ -38,21 +38,21 @@ function buildAlertText(
   } else {
     parts.push(`Activity detected near ${vehicleInfo.zoneName}.`);
   }
-  
+
   // Add threat information
   const threatLabels = threats.map(t => t.label.toLowerCase());
-  const uniqueThreats = [...new Set(threatLabels)];
-  
+  const uniqueThreats = Array.from(new Set(threatLabels));
+
   if (uniqueThreats.length === 1) {
     parts.push(`Possible ${uniqueThreats[0]} detected.`);
   } else if (uniqueThreats.length > 1) {
     const lastThreat = uniqueThreats.pop();
     parts.push(`Possible ${uniqueThreats.join(', ')} and ${lastThreat} detected.`);
   }
-  
+
   // Add urgency
   parts.push('Please respond immediately.');
-  
+
   return parts.join(' ');
 }
 
@@ -71,7 +71,7 @@ export async function processSecurityAlert(
   try {
     // Step 1: Run threat detection
     const detectionResult = await detectThreats(imageData, imageFormat);
-    
+
     // Step 2: If no threats, return early
     if (!detectionResult.hasThreat) {
       return {
@@ -84,13 +84,13 @@ export async function processSecurityAlert(
         },
       };
     }
-    
+
     // Step 3: Build alert text
     const alertText = buildAlertText(detectionResult.threats, vehicleInfo);
-    
+
     // Step 4: Generate speech
     const audioResult = await synthesizeAlertSpeechBase64(alertText);
-    
+
     if (!audioResult) {
       // If TTS fails, still return the alert text
       console.warn('TTS failed, but threat detected. Alert text available.');
@@ -104,7 +104,7 @@ export async function processSecurityAlert(
         },
       };
     }
-    
+
     // Step 5: Return complete response
     return {
       hasThreat: true,
@@ -126,6 +126,10 @@ export async function processSecurityAlert(
     };
   }
 }
+
+
+
+
 
 
 

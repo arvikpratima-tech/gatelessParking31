@@ -111,3 +111,7 @@ class PlateDetectionWorker(QThread):
 
 
 
+
+
+
+

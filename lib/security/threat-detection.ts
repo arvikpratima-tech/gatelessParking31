@@ -45,9 +45,8 @@ export async function detectThreats(
       contentType = 'application/json';
     } else {
       // For base64 or bytes, send as binary or base64 string in JSON
-      const base64Data = imageFormat === 'base64' 
-        ? imageInput as string
-        : (imageInput as Buffer).toString('base64');
+      // For base64 or bytes, send as binary or base64 string
+      const base64Data = imageInput;
       requestBody = JSON.stringify({ inputs: base64Data });
       contentType = 'application/json';
     }
@@ -67,13 +66,13 @@ export async function detectThreats(
     if (!response.ok) {
       const errorText = await response.text();
       console.error('Threat detection API error:', response.status, errorText);
-      
+
       // If model is still loading, return empty result
       if (response.status === 503) {
         console.warn('Threat detection model is loading. Please try again in a few moments.');
         return { threats: [], hasThreat: false };
       }
-      
+
       throw new Error(`Threat detection failed: ${response.status} ${errorText}`);
     }
 
@@ -87,8 +86,8 @@ export async function detectThreats(
       .filter((detection: any) => {
         const label = (detection.label || detection.class || '').toLowerCase();
         // Filter for threat-related labels
-        return THREAT_LABELS.some(threatLabel => label.includes(threatLabel)) && 
-               (detection.score || detection.confidence || 0) > 0.3; // Minimum confidence threshold
+        return THREAT_LABELS.some(threatLabel => label.includes(threatLabel)) &&
+          (detection.score || detection.confidence || 0) > 0.3; // Minimum confidence threshold
       })
       .map((detection: any) => {
         const box = detection.box || detection.bbox || {};

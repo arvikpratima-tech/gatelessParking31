@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
                         send({
                             type: 'detection',
                             data: {
-                                id: detection._id.toString(),
+                                id: (detection as any)._id.toString(),
                                 plate: detection.plate,
                                 timestamp: detection.timestamp,
                                 address: detection.address,
@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
                                 isViolation: detection.isViolation,
                             }
                         })
-                        lastDetId = detection._id.toString()
+                        lastDetId = (detection as any)._id.toString()
                     }
 
                     // Check for new threats
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
                         send({
                             type: 'threat',
                             data: {
-                                id: threat._id.toString(),
+                                id: (threat as any)._id.toString(),
                                 plate: threat.plate,
                                 timestamp: threat.timestamp,
                                 address: threat.address,
@@ -96,7 +96,7 @@ export async function GET(req: NextRequest) {
                                 alertText: threat.alertText,
                             }
                         })
-                        lastThrId = threat._id.toString()
+                        lastThrId = (threat as any)._id.toString()
                     }
                 } catch (error) {
                     console.error('Polling error:', error)

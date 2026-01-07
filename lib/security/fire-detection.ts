@@ -43,16 +43,14 @@ export async function detectFire(
       requestBody = JSON.stringify({ inputs: imageInput });
       contentType = 'application/json';
     } else {
-      // For base64 or bytes, send as binary or base64 string in JSON
-      const base64Data = imageFormat === 'base64' 
-        ? imageInput as string
-        : (imageInput as Buffer).toString('base64');
+      // For base64 or bytes, send as binary or base64 string
+      const base64Data = imageInput;
       requestBody = JSON.stringify({ inputs: base64Data });
       contentType = 'application/json';
     }
 
     console.log(`[FIRE DETECTION] Calling Hugging Face API with model: ${FIRE_MODEL_ID}`);
-    
+
     const response = await fetch(
       `https://api-inference.huggingface.co/models/${FIRE_MODEL_ID}`,
       {
@@ -68,13 +66,13 @@ export async function detectFire(
     if (!response.ok) {
       const errorText = await response.text();
       console.error('[FIRE DETECTION] API error:', response.status, errorText);
-      
+
       // If model is still loading, return empty result
       if (response.status === 503) {
         console.warn('[FIRE DETECTION] Model is loading. Please try again in a few moments.');
         return { fires: [], hasFire: false };
       }
-      
+
       // Log the error but don't throw - return empty result
       console.error(`[FIRE DETECTION] Failed: ${response.status} ${errorText}`);
       return { fires: [], hasFire: false };
@@ -83,7 +81,7 @@ export async function detectFire(
     const result = await response.json();
     console.log('[FIRE DETECTION] Raw API response type:', typeof result);
     console.log('[FIRE DETECTION] Raw API response (first 500 chars):', JSON.stringify(result).substring(0, 500));
-    
+
     // Log full response structure for debugging
     if (Array.isArray(result)) {
       console.log(`[FIRE DETECTION] Response is array with ${result.length} items`);
@@ -94,7 +92,7 @@ export async function detectFire(
     // Parse YOLO detection results
     // HF API for object detection can return different formats
     let detections: any[] = [];
-    
+
     if (Array.isArray(result)) {
       detections = result;
     } else if (result.predictions) {
@@ -122,29 +120,29 @@ export async function detectFire(
       .filter((detection: any) => {
         const label = (detection.label || detection.class || detection.name || '').toLowerCase();
         const score = detection.score || detection.confidence || detection.probability || 0;
-        
+
         // Lower confidence threshold for fire detection (0.2 instead of 0.3)
         const passesThreshold = score > 0.2;
-        
+
         // Check if label matches fire-related terms
         const isFireLabel = FIRE_LABELS.some(fireLabel => label.includes(fireLabel));
-        
+
         // Also accept if score is high even without matching label (in case model uses different labels)
         const highConfidence = score > 0.7;
-        
+
         const isFire = (isFireLabel || highConfidence) && passesThreshold;
-        
+
         if (isFire) {
           console.log(`[FIRE DETECTION] ✓ Detected fire: ${label} (confidence: ${score.toFixed(2)})`);
         }
-        
+
         return isFire;
       })
       .map((detection: any) => {
         const box = detection.box || detection.bbox || detection.bounding_box || {};
         const label = detection.label || detection.class || detection.name || 'fire';
         const score = detection.score || detection.confidence || detection.probability || 0;
-        
+
         return {
           label: label,
           score: score,

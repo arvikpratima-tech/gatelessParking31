@@ -11,5 +11,5 @@ import type { Libraries } from "@react-google-maps/api";
  * - 'marker': For marker library (kept for compatibility, currently using classic google.maps.Marker)
  * - 'directions': For DirectionsService / DirectionsRenderer (navigation)
  */
-export const GOOGLE_MAPS_LIBRARIES: Libraries = ["places", "marker", "directions"];
+export const GOOGLE_MAPS_LIBRARIES: Libraries = ["places", "marker"];
 
